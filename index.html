@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0;min-height:100vh}[hidden]{display:none!important}svg{max-width:100%}</style>
+<title>Computer Quest Lesson 3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* layout: one phone column: top bar, path of levels, one question per screen, fixed-feel action button */
+:root{--bg:#eef6ff;--card:#fff;--fg:#17233b;--mute:#5b6a85;--line:#cfdcef;--accent:#3457d5;--accent2:#22388f;--good:#13804a;--goodbg:#dcf5e6;--bad:#c0362c;--badbg:#fde5e2;--gold:#e8a400;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101727;--card:#1a2438;--fg:#eef3ff;--mute:#a6b4cf;--line:#31405e;--accent:#8aa4ff;--accent2:#5a73cc;--good:#5fd699;--goodbg:#143a29;--bad:#ff8d82;--badbg:#45201e;--gold:#ffc93c;--on:#0d1424;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101727;--card:#1a2438;--fg:#eef3ff;--mute:#a6b4cf;--line:#31405e;--accent:#8aa4ff;--accent2:#5a73cc;--good:#5fd699;--goodbg:#143a29;--bad:#ff8d82;--badbg:#45201e;--gold:#ffc93c;--on:#0d1424;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:700 17px/1.4 Nunito,system-ui,sans-serif}
+#app{max-width:520px;margin:0 auto;padding-block:16px 32px;padding-left:16px;padding-right:16px;display:flex;flex-direction:column;gap:14px}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.2;text-wrap:balance}
+p{margin:0}
+.top{display:flex;align-items:center;gap:10px}
+.bar{flex:1;height:14px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--good);transition:width .3s}
+button{font:inherit;color:var(--fg);background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;padding:12px 14px;cursor:pointer;text-align:left}
+button:active:not(:disabled){transform:translateY(2px)}button:disabled{cursor:default}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.main{background:var(--accent);border-color:var(--accent2);color:var(--on);text-align:center;font-weight:800}
+.main:disabled{opacity:.45}
+.small{padding:6px 12px;border-bottom-width:3px}
+.list{display:flex;flex-direction:column;gap:10px}
+.level{display:flex;gap:14px;align-items:center}
+.level b{font-size:32px;width:44px;text-align:center}.level span{flex:1;min-width:0}.level small{display:block;color:var(--mute)}
+.stars{color:var(--gold);white-space:nowrap}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.pic{font-size:56px;text-align:center;line-height:1.2}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.slot{min-height:64px;border-bottom:3px dashed var(--line);padding-bottom:8px;align-content:flex-start}
+.cols{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.sel{border-color:var(--accent)}.ok{background:var(--goodbg);border-color:var(--good)}.no{background:var(--badbg);border-color:var(--bad)}
+.fb{border-radius:14px;padding:12px 14px}
+button{border-radius:18px}
+.main{background:var(--good);border-color:color-mix(in srgb,var(--good),#000 30%)}
+.hero{display:flex;align-items:center;gap:12px;background:var(--accent);color:var(--on);border-radius:22px;padding:14px}.hero svg{width:92px;flex:none}.hero>div{min-width:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.stats div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px}
+.path{display:flex;flex-direction:column;align-items:center;gap:16px}
+.node{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;background:none;border:0;padding:0;width:190px}
+.node i{width:100px;height:92px;border-radius:50%;background:var(--card);border:4px solid var(--accent);border-bottom-width:11px;display:grid;place-items:center;font-style:normal;font-size:44px}.node i svg{width:66px}
+.node:nth-child(odd){transform:translateX(-56px)}.node:nth-child(even){transform:translateX(56px)}.node:active:not(:disabled){translate:0 3px}
+.art{display:block;width:150px;max-width:100%;margin:0 auto}
+.mini{width:46px;display:block;margin:0 auto}.cols button:has(.mini){text-align:center}
+.badges{display:flex;flex-wrap:wrap;gap:8px}.badges span{background:var(--card);border:2px solid var(--gold);border-radius:12px;padding:6px 10px}.badges span.off{opacity:.4;border-color:var(--line)}
+.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.shop button{text-align:center;padding:8px 4px}
+.hud{display:flex;justify-content:space-between}
+.confetti{position:fixed;top:-12px;width:10px;height:16px;pointer-events:none;animation:fall 2s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.pop{animation:pop .45s}@keyframes pop{50%{transform:scale(1.08)}}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+input{font:inherit;font-size:24px;padding:12px;border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);width:100%;box-sizing:border-box}
+.say{display:block;font-size:26px;line-height:1.6;text-align:center}.say .hide{color:transparent;border-bottom:3px dashed var(--mute)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.confetti{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const app=document.getElementById('app');
+const C=(q,o,pic,say)=>({t:'c',q,o,a:o[0],pic,say});      // first option is correct
+const B=(q,a,pic)=>({t:'b',q,a,pic});                      // build the sentence
+const M=(pairs)=>({t:'m',q:'Match the pairs',pairs});
+const TF=(q,v,why)=>({t:'c',q,o:['True','False'],a:v?'True':'False',pic:'🤔',why,fixed:1});
+const LEVELS=[
+{id:'kb',icon:'⌨️',name:'Keyboard Kingdom',sub:'Keys and what they do',
+ learn:['A keyboard is an input device. We use it for typing.','Function keys are F1 to F12. Each does a special task.','Numeric keys are 0 to 9.','Spacebar gives a space. Enter (Return) goes to a new line or runs a command.','Caps Lock types CAPITAL letters.'],
+ q:[C('Which hardware device is a keyboard?',['Input device','Output device','Storage device','Processing device'],'⌨️'),
+  B('For which type of work is a keyboard used?','A keyboard is used for typing','✍️'),
+  C('What is the work of function keys?',['To do special tasks','To type numbers only','To print a page','To play music'],'🔧'),
+  B('What is the work of the Spacebar key?','It gives space between words','␣'),
+  C('For which work is the Enter or Return key used?',['To go to a new line or run a command','To type capital letters','To delete a word','To switch off the computer'],'↩️'),
+  C('What is the range of numeric keys?',['0 to 9','A to Z','F1 to F12','1 to 100'],'🔢'),
+  C('Why do we use the Caps Lock key?',['To type capital letters','To lock the computer','To give space','To print'],'🔠'),
+  C('Function keys are from ___ to ___.',['F1 to F12','F0 to F9','A to Z','F1 to F10'],'🎛️')]},
+{id:'io',icon:'🖱️',name:'In and Out',sub:'Input and output devices',
+ learn:['Input devices send data INTO the computer: keyboard, mouse, scanner, webcam.','Output devices show or give the result: monitor, printer, speaker.','A mouse is a pointing input device.','Printers are of two types: impact and non-impact.'],
+ q:[B('What are input devices?','Input devices send data into the computer','📥'),
+  C('What is a mouse in a computer?',['A pointing input device','An output device','A storage device','A kind of memory'],'🖱️'),
+  B('What are output devices?','Output devices give us the result','📤'),
+  C('How many types of printers are there?',['Two: impact and non-impact','One','Five','Ten'],'🖨️'),
+  M([['🔊 Speaker','To listen to sound or music'],['📠 Scanner','To enter text or image into a computer'],['🖨️ Printer','To print'],['🖥️ Monitor','Output device']]),
+  C('Monitor and printer are ___ devices.',['output','input','storage','processing'],'🖥️'),
+  C('Which of these is NOT an input device?',['Monitor','Keyboard','Scanner','Webcam'],'🔍')]},
+{id:'st',icon:'💾',name:'Memory Mountain',sub:'Storage, RAM, ROM and units',
+ learn:['Storage devices keep data and files.','They are of two types: primary and secondary.','Hard disk is a storage device. A pen drive stores a large amount of data.','RAM is Random Access Memory. ROM is Read Only Memory.','A bit is the smallest unit. 8 bits = 1 byte. 1024 bytes = 1 KB.','1024 KB = 1 MB, 1024 MB = 1 GB, 1024 GB = 1 TB.'],
+ q:[B('What are storage devices?','Storage devices keep our data and files','🗄️'),
+  C('Storage devices are of two types:',['Primary and secondary','Input and output','Big and small','Hardware and software'],'🗂️'),
+  C('Hard disk is a ___ device.',['storage','input','output','printing'],'💽'),
+  C('A pen drive stores a ___ amount of data.',['large','zero','single bit','one byte'],'🔌'),
+  C('The smallest unit of data in a computer is a ___.',['bit','byte','kilobyte','terabyte'],'🐜'),
+  C('One kilobyte is equal to ___ bytes.',['1024','100','8','512'],'⚖️'),
+  C('What is the full form of ROM?',['Read Only Memory','Random Only Memory','Read Memory Only','Run On Memory'],'📖'),
+  C('What is the full form of RAM?',['Random Access Memory','Read Access Memory','Read Only Memory','Run All Memory'],'⚡'),
+  C('How many types of computer memory are there?',['Two','One','Three','Four'],'🧠'),
+  C('How many bits make one byte?',['8','64','16','32'],'🧩'),
+  B('Put the units from smallest to biggest','KB MB GB TB','🪜')]},
+{id:'tf',icon:'✅',name:'True or False Cave',sub:'Think before you tap',
+ learn:['Hardware has size and shape. We can touch it.','Software is a set of programs. We cannot touch it.','Any fact, number or picture is data.','Storage unit stores data. Output unit shows the result.'],
+ q:[TF('We can touch computer software.',false,'Software cannot be touched. Hardware can.'),
+  TF('Any fact, number or picture is called data.',true),
+  TF('Computer hardware has size and shape.',true),
+  TF('The output unit stores data in the computer.',false,'The storage unit stores data. The output unit shows results.')]}];
+// Model paper: every question, in paper order
+const find=s=>LEVELS.flatMap(l=>l.q).find(q=>q.q.startsWith(s));
+const PAPER=['Which hardware','For which type of work is a key','What is the work of function','What is the work of the Space','For which work is the Enter','What is the range','What are input','Why do we use','What is a mouse','What are output','How many types of printers','What are storage','Match','Storage devices are of two','Hard disk','A pen drive','The smallest','One kilobyte','Monitor and printer','What is the full form of ROM','What is the full form of RAM','Function keys are from','Which hardware','What is the range','How many types of computer','Which of these is NOT','What is the full form of RAM','How many bits','We can touch','Any fact','Computer hardware','The output unit'].map(find);
+
+let save={stars:{},xp:0,coins:0,streak:0,day:0,best:0,goal:0,goalDay:0,weak:{},owned:[],hat:null,say:{},stats:{},recent:[],calm:false};try{Object.assign(save,JSON.parse(localStorage.getItem('cq3')))}catch(e){}
+const store=()=>{try{localStorage.setItem('cq3',JSON.stringify(save))}catch(e){}};
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const btn=(text,cls,fn)=>{const b=el('button',cls,text);b.onclick=fn;return b};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let sound=true,ac;
+function speak(t,done){if(!sound||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/___/g,'blank'));
+ const v=speechSynthesis.getVoices(),f=v.find(x=>/en/i.test(x.lang)&&/female|samantha|zira|veena|heera|google uk english female/i.test(x.name))||v.find(x=>x.lang==='en-IN');if(f)u.voice=f;u.rate=.9;u.pitch=1.1;if(done)u.onend=done;speechSynthesis.speak(u)}
+function tone(notes){if(!sound)return;try{ac=ac||new AudioContext();notes.forEach((n,i)=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+i*.11;o.frequency.value=n;g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+.2);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.2)})}catch(e){}}
+
+// Spelling round: type the word (recall, not just picking)
+const T=(q,a,pic)=>({t:'t',q,a,pic});
+const SPELL={id:'sp',icon:'✏️',name:'Spelling Bridge',
+ learn:['Keyboard. K E Y B O A R D.','Mouse. M O U S E.','Monitor. M O N I T O R.','Printer. P R I N T E R.','Scanner. S C A N N E R.','Speaker. S P E A K E R.','Input. I N P U T.','Output. O U T P U T.','Storage. S T O R A G E.','Memory. M E M O R Y.'],
+ q:[T('We type with this device.','keyboard','⌨️'),T('This pointing device is called a','mouse','🖱️'),T('It shows pictures and words.','monitor','🖥️'),T('It prints on paper.','printer','🖨️'),T('It copies a picture into the computer.','scanner','📥'),T('We listen to music with it.','speaker'),
+  T('A keyboard is an ___ device.','input'),T('A monitor is an ___ device.','output'),T('A hard disk is a ___ device.','storage','💽'),T('RAM means Random Access ___.','memory','⚡'),T('The smallest unit of data is a','bit'),T('8 bits make one','byte')]};
+// Meaning checks asked after each repeat set, so it is not only rote
+const MEAN={kb:[C('Show me the keyboard.',['keyboard','mouse','printer']),C('Which key makes a space?',['Spacebar','Enter','Caps Lock']),C('Which key gives CAPITAL letters?',['Caps Lock','Spacebar','Enter']),C('Which key goes to a new line?',['Enter','Caps Lock','Spacebar'])],
+ io:[C('Show me the printer.',['printer','scanner','speaker']),C('Show me the mouse.',['mouse','webcam','keyboard']),C('Which one gives sound?',['speaker','scanner','mouse']),C('Which one takes a picture into the computer?',['scanner','monitor','speaker'])],
+ st:[C('Show me the pen drive.',['pendrive','mouse','monitor']),C('Which is bigger?',['1 GB','1 MB','1 KB']),C('Which one keeps your files?',['Hard disk','Speaker','Monitor'])],
+ tf:[C('Which one can you touch?',['Keyboard','Software','A program']),C('Which one stores data?',['Storage unit','Output unit','Speaker'])],
+ sp:[C('Show me the monitor.',['monitor','keyboard','printer']),C('Show me the scanner.',['scanner','speaker','mouse'])]};
+const TOPICS=()=>[...LEVELS,SPELL];
+const topicOf=q=>TOPICS().find(l=>l.q.some(x=>key(x)===key(q)));
+// Adaptive help: judged from the last 10 answers
+const struggling=()=>save.recent.length>=5&&save.recent.filter(Boolean).length/save.recent.length<.6;
+const mixed=()=>({id:'mix',q:shuffle(LEVELS.flatMap(l=>l.q).filter(q=>q.t!=='m')).slice(0,10)});
+// Short sessions: suggest a break after 12 minutes
+let began=Date.now();
+function breakTime(then){if(Date.now()-began<12*60000)return false;app.replaceChildren();const c=el('div','card');c.innerHTML=buddy();c.firstChild.setAttribute('class','art');
+ c.append(el('h2',null,'Time for a small break!'),el('p',null,'Drink some water, stretch and look far away for 2 minutes.'));
+ app.append(c,btn('I took a break','main',()=>{began=Date.now();then()}));return true}
+// Parent corner
+function parents(){app.replaceChildren(btn('← Home','small',home),el('h2',null,'Parent corner'));
+ TOPICS().forEach(l=>{const t=save.stats[l.id],c=el('div','card');c.append(el('p',null,l.name),el('p',null,t?Math.round(t.r/t.n*100)+'% right ('+t.r+' of '+t.n+' answers)':'Not played yet'));app.append(c)});
+ const weak=ALL().filter(q=>save.weak[key(q)]);app.append(el('h2',null,'Needs practice ('+weak.length+')'));
+ weak.forEach(q=>app.append(el('p',null,q.q+' → '+q.a)));
+ app.append(btn('Calm mode (no hearts, no streak): '+(save.calm?'On':'Off'),'',()=>{save.calm=!save.calm;store();parents()}))}
+
+// Pictures: simple drawings made for this game
+const svg=(body,cls='art')=>'<svg class="'+cls+'" viewBox="0 0 120 90" aria-hidden="true" stroke="#22304f" stroke-width="3" stroke-linejoin="round">'+body+'</svg>';
+const R=(x,y,w,h,f,r=4)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+f+'"/>';
+const O=(x,y,r,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>';
+const P=(d,f='none')=>'<path d="'+d+'" fill="'+f+'"/>';
+const keys=()=>{let s='';for(let r=0;r<3;r++)for(let c=0;c<8;c++)s+=R(13+c*12,28+r*11,9,8,'#fff',2);return s};
+const ART={
+ keyboard:R(6,20,108,56,'#8fa6e8',8)+keys()+R(34,63,52,8,'#ffd45c',2),
+ mouse:R(36,12,48,70,'#c9d4f2',24)+P('M60 12V42M36 42H84')+R(55,20,10,16,'#ff7a6b'),
+ monitor:R(14,8,92,58,'#33436b',6)+R(21,15,78,44,'#8fdcff')+R(52,66,16,12,'#c9d4f2')+R(36,77,48,8,'#c9d4f2'),
+ printer:R(34,6,52,30,'#fff')+R(14,32,92,36,'#8fa6e8',8)+R(32,54,56,30,'#fff')+P('M40 66H80M40 74H70')+O(92,43,4,'#4ade80'),
+ speaker:R(34,6,52,78,'#c98a4b',8)+O(60,26,10,'#33436b')+O(60,60,18,'#33436b')+O(60,60,6,'#ffd45c'),
+ scanner:P('M18 46L30 12H102L106 46Z','#c9d4f2')+R(14,46,96,28,'#8fa6e8',6)+R(26,52,60,8,'#8fffc1'),
+ webcam:O(60,40,32,'#c9d4f2')+O(60,40,16,'#33436b')+O(66,34,5,'#fff')+R(40,74,40,10,'#8fa6e8'),
+ disk:R(26,6,68,78,'#aab6cc',8)+O(60,38,24,'#e8eefc')+O(60,38,6,'#33436b')+P('M80 74L62 42'),
+ pendrive:R(14,30,64,30,'#ff7a6b',8)+R(78,34,28,22,'#c9d4f2',2)+R(86,40,6,4,'#33436b',0)+R(86,47,6,4,'#33436b',0),
+ chip:R(30,18,60,54,'#2f9e68')+R(44,32,32,26,'#22304f',2)+P('M18 28H30M18 45H30M18 62H30M90 28H102M90 45H102M90 62H102')
+};
+const PIC={'⌨️':'keyboard','✍️':'keyboard','🔧':'keyboard','␣':'keyboard','↩️':'keyboard','🔢':'keyboard','🔠':'keyboard','🎛️':'keyboard','📥':'scanner','🖱️':'mouse','📤':'monitor','🖨️':'printer','🖥️':'monitor','🔍':'webcam','🗄️':'disk','🗂️':'disk','💽':'disk','🔌':'pendrive','📖':'chip','⚡':'chip','🧠':'chip','💾':'pendrive'};
+const picture=(key,cls)=>{const d=el('div');d.innerHTML=svg(ART[key],cls);return d};
+// Buddy the robot, an original mascot
+const HATS={cap:[60,'Cap',R(36,4,48,14,'#ff7a6b',7)+R(70,13,30,6,'#ff7a6b',3)],crown:[150,'Crown',P('M38 20L36 0L50 10L60 0L70 10L84 0L82 20Z','#ffd45c')],glass:[90,'Glasses',O(48,38,11,'none')+O(72,38,11,'none')+P('M59 38H61')]};
+const buddy=mood=>svg(R(32,16,56,46,'#e8eefc',14)+O(48,38,6,'#22304f')+O(72,38,6,'#22304f')+P(mood==='sad'?'M48 56Q60 46 72 56':'M48 50Q60 62 72 50')+R(42,64,36,24,'#ffd45c',8)+(HATS[save.hat]?HATS[save.hat][2]:P('M60 16V6')+O(60,5,4,'#ff7a6b')),'');
+const dayNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const key=q=>q.q+'|'+(q.a||'');
+const ALL=()=>[...new Map(TOPICS().flatMap(l=>l.q).map(q=>[key(q),q])).values()];
+const due=()=>ALL().filter(q=>save.weak[key(q)]&&save.weak[key(q)].due<=dayNo());
+const streakNow=()=>dayNo()-save.day<=1?save.streak:0;
+const todayCount=()=>save.goalDay===dayNo()?save.goal:0;
+// Spaced review: a missed question returns after 0, 1, 3 and 7 days
+function remember(q,ok){const k=key(q),w=save.weak[k],tp=topicOf(q);
+ if(tp){const t=save.stats[tp.id]||(save.stats[tp.id]={r:0,n:0});t.n++;if(ok)t.r++}
+ save.recent=[...save.recent,ok].slice(-10);
+ if(!ok)save.weak[k]={box:0,due:dayNo()};
+ else if(w&&w.due<=dayNo()){w.box++;if(w.box>3)delete save.weak[k];else w.due=dayNo()+[0,1,3,7][w.box]}
+ if(ok){save.goal=todayCount()+1;save.goalDay=dayNo()}
+ store()}
+function confetti(){for(let i=0;i<60;i++){const c=el('i','confetti');c.style.cssText='left:'+Math.random()*100+'%;background:hsl('+Math.random()*360+' 85% 58%);animation-delay:'+Math.random()*.6+'s';document.body.append(c);setTimeout(()=>c.remove(),2800)}}
+// Claps: short bursts of filtered noise
+function claps(n){if(!sound)return;try{ac=ac||new AudioContext();const len=ac.sampleRate*.05|0,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+ for(let i=0;i<n;i++){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;f.type='bandpass';f.frequency.value=900+Math.random()*1200;g.gain.value=.5;s.connect(f).connect(g).connect(ac.destination);s.start(ac.currentTime+i*.07+Math.random()*.04)}}catch(e){}}
+
+function home(){
+ app.replaceChildren();
+ const top=el('div','top'),t=el('h1',null,'Computer Quest');t.style.flex=1;
+ top.append(t,btn(sound?'🔊':'🔇','small',()=>{sound=!sound;home()}));
+ const hero=el('div','hero');hero.innerHTML=buddy();const say=el('div');
+ say.append(el('p',null,due().length?'Hi! Some questions want another try.':'Hi, I am Buddy! Pick a stop and let us play.'),el('p',null,'Today: '+Math.min(todayCount(),10)+' of 10 right answers'+(todayCount()>=10?' 🎯':'')));
+ const bar=el('div','bar'),fill=el('i');fill.style.width=Math.min(todayCount()*10,100)+'%';bar.append(fill);say.append(bar);hero.append(say);
+ const stats=el('div','stats');stats.append(el('div',null,save.calm?'😌 Calm':'🔥 '+streakNow()+' day'),el('div',null,'⭐ '+save.xp+' XP'),el('div',null,'🪙 '+save.coins));
+ app.append(top,hero,stats);
+ if(due().length)app.append(btn('🔁 Practice '+due().length+' tricky question'+(due().length>1?'s':''),'main',()=>start({id:'rv',q:due(),review:1})));
+ Object.entries(save.say).filter(([,v])=>v.due<=dayNo()).forEach(([id,v])=>{const l=TOPICS().find(x=>x.id===v.lvl);app.append(btn('🗣️ Say again today: '+l.name+', set '+(v.n+1),'main',()=>chorus(l,setsOf(l,v.kind)[v.n],0,0,id)))});
+ const path=el('div','path');
+ [...LEVELS,SPELL,{id:'mix',icon:'🎲',name:'Mixed Practice',mix:1},{id:'ex',icon:'🏆',name:'Model Exam',q:PAPER,exam:1}].forEach(l=>{
+  const b=btn('','node',()=>l.exam?start(l):l.mix?start(mixed()):learn(l)),i=el('i',null,l.icon),k={kb:'keyboard',io:'mouse',st:'pendrive'}[l.id];if(k)i.innerHTML=svg(ART[k],'');
+  const n=save.stars[l.id]||0;b.append(i,el('span',null,l.name),el('span','stars','★'.repeat(n)+'☆'.repeat(3-n)));path.append(b)});
+ app.append(path,el('h2',null,'My badges'));
+ const badges=el('div','badges'),got=Object.keys(save.stars);
+ [['🚀 First level',got.length>0],['⌨️ Key master',save.stars.kb===3],['💾 Memory master',save.stars.st===3],['🔥 5 in a row',save.best>=5],['📅 3 day streak',save.streak>=3],['🏆 Exam star',save.stars.ex===3]].forEach(([n,on])=>badges.append(el('span',on?'':'off',n)));
+ app.append(badges,el('h2',null,'Dress up Buddy'));
+ const shop=el('div','shop');
+ Object.entries(HATS).forEach(([id,[cost,name]])=>{const own=save.owned.includes(id),b=btn(name+' '+(save.hat===id?'✔':own?'Wear':'🪙'+cost),'small',()=>{if(!own){save.coins-=cost;save.owned.push(id)}save.hat=save.hat===id?null:id;store();claps(5);home()});b.disabled=!own&&save.coins<cost;shop.append(b)});
+ app.append(shop,btn('👨‍👩‍👧 Parent corner','',parents));
+}
+function learn(l){
+ app.replaceChildren(btn('← Home','small',home),el('h2',null,l.icon+' First, let us learn'));
+ const list=el('div','list');l.learn.forEach(x=>list.append(btn('🔈 '+x,'',()=>speak(x))));
+ app.append(el('p',null,'Tap each line to hear it.'),list,
+  btn('🗣️ Repeat after me: lesson lines','main',()=>pickSet(l,'learn')),
+  ...(l.id==='sp'?[]:[btn('🗣️ Repeat after me: questions and answers','main',()=>pickSet(l,'qa'))]),
+  btn('Start playing','main',()=>start(l)));
+}
+// sets of 5 lines keep each repeat session short
+const setsOf=(l,kind)=>{const a=kind==='qa'?qaLines(l):l.learn,out=[];for(let i=0;i<a.length;i+=5)out.push(a.slice(i,i+5));return out};
+function pickSet(l,kind){app.replaceChildren(btn('← Back','small',()=>learn(l)),el('h2',null,'Pick a short set'));
+ setsOf(l,kind).forEach((set,n)=>{const id=l.id+':'+kind+':'+n;app.append(btn('Set '+(n+1)+': '+set.length+' lines'+(save.say[id]?' ✔':''),'',()=>chorus(l,set,0,0,id)))})}
+// Class-style repetition: listen and say twice, then half hidden, then all hidden
+const qaLines=l=>l.q.flatMap(q=>q.t==='m'?q.pairs.map(p=>p[0].split(' ')[1]+'. '+p[1]+'.'):
+ q.fixed?[q.q+' '+q.a+'.']:q.q.includes('___')?[q.q.replace('___',q.a).replace('___','')]:[q.q+' '+q.a+'.']).map(s=>s.replace('F1 to F12 to .','F1 to F12.')).map(s=>FIX[s]||s);
+const FIX={'Which of these is NOT an input device? Monitor.':'A monitor is not an input device.','Put the units from smallest to biggest KB MB GB TB.':'From smallest to biggest: KB, MB, GB, TB.',
+// never repeat a false sentence aloud: say the correct one
+'We can touch computer software. False.':'We cannot touch computer software.','Any fact, number or picture is called data. True.':'Any fact, number or picture is called data.','Computer hardware has size and shape. True.':'Computer hardware has size and shape.','The output unit stores data in the computer. False.':'The storage unit stores data in the computer.'};
+let turn=0;
+function chorus(l,lines,i,rep,id){
+ const me=++turn,line=lines[i];app.replaceChildren();
+ const words=el('div','card say'),w=line.split(' ').map((x,n)=>{const s=el('span',null,x);if(rep===3||(rep===2&&n%2))s.className='hide';words.append(s,' ');return s});
+ const status=el('h2',null,'👂 Listen'),bar=el('div','bar'),fill=el('i'),acts=el('div','list');status.setAttribute('aria-live','polite');bar.append(fill);bar.style.flex='none';fill.style.width='0';
+ app.append(btn('✕ Stop','small',()=>{turn++;window.speechSynthesis&&speechSynthesis.cancel();learn(l)}),
+  el('p',null,'Line '+(i+1)+' of '+lines.length+' · Time '+(rep+1)+' of 4'),words,status,bar,acts);
+ const go=()=>rep<3?chorus(l,lines,i,rep+1,id):i<lines.length-1?chorus(l,lines,i+1,0,id):meaning(l,lines,id,shuffle(MEAN[l.id]).slice(0,2));
+ const wait=Math.max(3000,w.length*650);let said=false;
+ const yourTurn=()=>{if(said||me!==turn)return;said=true;
+  status.textContent=rep>=2?'🧠 Say it from memory!':'🗣️ Your turn. Say it loudly!';
+  fill.style.transition='width '+wait+'ms linear';fill.getBoundingClientRect();fill.style.width='100%';
+  setTimeout(()=>{if(me!==turn)return;status.textContent='👏 Good!';claps(6);
+   acts.append(btn('Next','main',go),btn('Hear it again','',()=>chorus(l,lines,i,Math.min(rep,1),id)));if(rep>=2)w.forEach(s=>s.className='');},wait)};
+ // the third time the child recalls first, without hearing it
+ if(rep>=2||!sound||!window.speechSynthesis)return yourTurn();
+ speak(line,yourTurn);setTimeout(yourTurn,w.length*800+2500);
+}
+function meaning(l,lines,id,qs){turn++;if(!qs.length)return cheer(l,lines,id);const q=qs[0];app.replaceChildren(btn('✕ Stop','small',()=>learn(l)),el('h2',null,'🤔 '+q.q));speak(q.q);
+ const note=el('p');note.setAttribute('aria-live','polite');
+ shuffle(q.o).forEach(o=>{const b=btn(ART[o]?'':o,'',()=>{if(o===q.a){claps(8);meaning(l,lines,id,qs.slice(1))}else{b.classList.add('no');note.textContent='Good try. Look again!';tone([220])}});if(ART[o]){b.append(picture(o,'art'));b.setAttribute('aria-label',o)}app.append(b)});app.append(note)}
+function cheer(l,lines,id){turn++;claps(30);confetti();
+ // repeat again after 1, 3 and 7 days; coins only once per day
+ const old=save.say[id],today=dayNo();
+ if(!old||old.due<=today){const box=old?old.box+1:0,[lvl,kind,n]=id.split(':');save.say[id]={lvl,kind,n:+n,box,due:box<3?today+[1,3,7][box]:1e9};save.coins+=10}
+ store();app.replaceChildren();
+ const c=el('div','card');c.innerHTML=buddy();c.firstChild.setAttribute('class','art pop');
+ c.append(el('h2',null,'You said all '+lines.length+' lines!'),el('p',null,'You worked hard. Say it again on another day to remember it longer.'));
+ app.append(c,btn('Start playing','main',()=>start(l)),btn('Repeat once more','',()=>chorus(l,lines,0,0,id)),btn('Back to home','',home))}
+function start(l){run={l,queue:l.exam?[...l.q]:shuffle(l.q),total:l.q.length,done:0,first:0,missed:new Set(),wrong:[],hearts:3,combo:0,coins:0};next()}
+function rest(){const l=run.l;app.replaceChildren();const c=el('div','card');c.innerHTML=buddy('sad');c.firstChild.setAttribute('class','art');
+ c.append(el('h2',null,'Out of hearts. Let us rest and read again.'),el('p',null,'Mistakes help us learn. Your coins are safe.'));
+ app.append(c,btn('Read the lesson again','main',()=>learn(l)),btn('Back to home','',home))}
+let run;
+function next(){
+ if(!run.queue.length)return finish();
+ if(!run.l.exam&&breakTime(next))return;
+ const q=run.queue[0],exam=run.l.exam;app.replaceChildren();
+ const top=el('div','top'),bar=el('div','bar'),fill=el('i');fill.style.width=run.done/run.total*100+'%';bar.append(fill);
+ top.append(btn('✕','small',home),bar,el('span',null,(run.done)+'/'+run.total));app.append(top);
+ if(!exam){const hud=el('div','hud');hud.append(el('span',null,run.l.review?'🔁 Review':save.calm?'😌 Calm mode':'❤️'.repeat(run.hearts)+'🤍'.repeat(3-run.hearts)),el('span',null,'🔥 '+run.combo+' in a row'),el('span',null,'🪙 '+save.coins));app.append(hud)}
+ const card=el('div','card');if(PIC[q.pic])card.append(picture(PIC[q.pic]));else if(q.pic)card.append(el('div','pic',q.pic));card.append(el('h2',null,q.q),btn('🔈 Read to me','small',()=>speak(q.q)));app.append(card);
+ const area=el('div','list'),check=btn('Check','main'),fb=el('div');fb.setAttribute('aria-live','polite');check.disabled=true;
+ let answer=null;
+ if(q.t==='c'){(q.fixed?q.o:shuffle(!exam&&struggling()?[q.a,shuffle(q.o.filter(x=>x!==q.a))[0]]:q.o)).forEach(o=>{const b=btn(o,'',()=>{answer=o;[...area.children].forEach(x=>x.classList.toggle('sel',x===b));check.disabled=false});area.append(b)});
+  check.onclick=()=>{const ok=answer===q.a;[...area.children].forEach(x=>{x.disabled=true;if(!exam){if(x.textContent===q.a)x.classList.add('ok');else if(x.textContent===answer)x.classList.add('no')}});judge(ok,q.a,q.why)}}
+ if(q.t==='t'){const inp=el('input');inp.id='ans';inp.autocomplete='off';inp.spellcheck=false;inp.setAttribute('autocapitalize','off');inp.setAttribute('aria-label','Type the word');
+  const hint=el('p',null,struggling()?'Hint: starts with "'+q.a[0]+'", '+q.a.length+' letters':'Hint: '+q.a.length+' letters');
+  inp.oninput=()=>check.disabled=!inp.value.trim();inp.onkeydown=e=>{if(e.key==='Enter'&&!check.disabled&&!check.hidden){e.preventDefault();check.onclick()}};area.append(hint,inp);
+  check.onclick=()=>{inp.disabled=true;judge(inp.value.trim().toLowerCase()===q.a,q.a)}}
+ if(q.t==='b'){const words=q.a.split(' '),slot=el('div','tiles slot'),bank=el('div','tiles');let mix=shuffle(words);if(mix.join(' ')===q.a)mix.reverse();
+  mix.forEach(w=>{const b=btn(w,'small',()=>{(b.parentNode===bank?slot:bank).append(b);check.disabled=bank.children.length>0;speak(w)});bank.append(b)});area.append(el('p',null,'Tap the words in order.'),slot,bank);
+  check.onclick=()=>{const ok=[...slot.children].map(x=>x.textContent).join(' ')===q.a;area.querySelectorAll('button').forEach(x=>x.disabled=true);judge(ok,q.a)}}
+ if(q.t==='m'){const grid=el('div','cols'),L=shuffle(q.pairs),right=shuffle(q.pairs);let pick=null,left=q.pairs.length,slips=0;
+  L.forEach((p,i)=>{const name=p[0].split(' ')[1],a=btn('','',()=>{grid.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));a.classList.add('sel');pick={a,p};speak(name)});a.append(picture(name.toLowerCase(),'mini'),el('div',null,name));
+   const r=right[i],b=btn(r[1],'',()=>{if(!pick)return;if(pick.p===r){[pick.a,b].forEach(x=>{x.className='ok';x.disabled=true});pick=null;tone([660,880]);if(!--left)judge(!slips,'all pairs matched',slips?'You matched them all. Let us try once more later.':'')}else{slips++;b.classList.add('no');tone([200]);setTimeout(()=>b.classList.remove('no'),600)}});grid.append(a,b)});
+  area.append(el('p',null,'Tap a device, then tap its work.'),grid);check.hidden=true}
+ app.append(area,check,fb);
+ function judge(ok,right,why){
+  check.hidden=true;
+  if(!run.missed.has(q)&&ok)run.first++;
+  if(!ok){run.missed.add(q);run.wrong.push([q.q,right])}
+  run.queue.shift();
+  if(ok||exam)run.done++;else run.queue.splice(Math.min(3,run.queue.length),0,q); // missed question returns soon
+  remember(q,ok);
+  if(exam){fb.className='fb card';fb.textContent='Answer saved.'}
+  else{
+   let earned=0;
+   if(ok){run.combo++;save.best=Math.max(save.best,run.combo);earned=run.combo>=3?10:5;save.coins+=earned;run.coins+=earned;store()}
+   else{run.combo=0;if(!run.l.review&&!save.calm)run.hearts--}
+   const praise=shuffle(['Super!','Well done!','Great job!','You got it!'])[0];
+   fb.className='fb '+(ok?'ok pop':'no shake');fb.textContent=ok?'👏 '+praise+' +'+earned+' coins'+(run.combo>=3?' (combo bonus)':''):q.t==='m'?why:'You tried, that helps you learn. Answer: '+right+'. '+(why||'')+' This one will come back.';
+   if(ok){tone([523,659,784]);claps(run.combo>=3?14:6);speak(praise);if(run.combo&&run.combo%5===0)confetti()}else tone([220,180])}
+  const out=!exam&&run.hearts<1&&run.queue.length;
+  const go=btn('Continue','main',out?rest:next);app.append(go);go.focus();go.scrollIntoView({block:'nearest'});
+ }
+}
+function finish(){
+ const {l,first,total,wrong}=run,pct=first/total,n=pct>=.9?3:pct>=.6?2:1;
+ if(!l.review&&l.id!=='mix')save.stars[l.id]=Math.max(save.stars[l.id]||0,n);save.xp+=first*10;
+ const bonus=n*10;save.coins+=bonus;
+ if(save.day!==dayNo()){save.streak=streakNow()+1;save.day=dayNo()}
+ store();tone([523,659,784,1047,784,1047]);claps(30);confetti();
+ app.replaceChildren();const c=el('div','card');c.innerHTML=buddy();c.firstChild.setAttribute('class','art pop');
+ c.append(el('h2',null,l.exam?'Exam finished!':l.review?'Review done!':'Level complete!'),el('p','stars','★'.repeat(n)+'☆'.repeat(3-n)),el('p',null,first+' of '+total+' right on the first try.'),el('p',null,'+'+first*10+' XP, 🎁 +'+bonus+' bonus coins, 🔥 '+save.streak+' day streak'));app.append(c);
+ if(l.exam&&wrong.length){app.append(el('h2',null,'Revise these'));wrong.forEach(([q,a])=>{const d=el('div','card');d.append(el('p',null,q),el('p',null,'✅ '+a));app.append(d)})}
+ app.append(btn('Play again','',()=>start(l.id==='mix'?mixed():l)),btn('Back to home','main',home));
+}
+home();
+</script>
+</body>
+</html>
