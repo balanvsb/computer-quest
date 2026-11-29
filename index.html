@@ -139,6 +139,10 @@ let began=Date.now();
 function breakTime(then){if(Date.now()-began<12*60000)return false;app.replaceChildren();const c=el('div','card');c.innerHTML=buddy();c.firstChild.setAttribute('class','art');
  c.append(el('h2',null,'Time for a small break!'),el('p',null,'Drink some water, stretch and look far away for 2 minutes.'));
  app.append(c,btn('I took a break','main',()=>{began=Date.now();then()}));return true}
+// Lesson video: lesson3.mp4 kept beside index.html
+function video(){app.replaceChildren(btn('← Home','small',home),el('h2',null,'How does a computer work?'));
+ const v=el('video'),note=el('p');v.controls=true;v.playsInline=true;v.preload='metadata';v.style.width='100%';
+ v.onerror=()=>note.textContent='The video could not load. Check that lesson3.mp4 is uploaded beside index.html.';v.src='lesson3.mp4';app.append(v,note)}
 // Parent corner
 function parents(){app.replaceChildren(btn('← Home','small',home),el('h2',null,'Parent corner'));
  TOPICS().forEach(l=>{const t=save.stats[l.id],c=el('div','card');c.append(el('p',null,l.name),el('p',null,t?Math.round(t.r/t.n*100)+'% right ('+t.r+' of '+t.n+' answers)':'Not played yet'));app.append(c)});
@@ -199,6 +203,7 @@ function home(){
  app.append(top,hero,stats);
  if(due().length)app.append(btn('🔁 Practice '+due().length+' tricky question'+(due().length>1?'s':''),'main',()=>start({id:'rv',q:due(),review:1})));
  Object.entries(save.say).filter(([,v])=>v.due<=dayNo()).forEach(([id,v])=>{const l=TOPICS().find(x=>x.id===v.lvl);app.append(btn('🗣️ Say again today: '+l.name+', set '+(v.n+1),'main',()=>chorus(l,setsOf(l,v.kind)[v.n],0,0,id)))});
+ app.append(btn('🎬 Watch the video: how a computer works','main',video));
  const path=el('div','path');
  [...LEVELS,SPELL,{id:'mix',icon:'🎲',name:'Mixed Practice',mix:1},{id:'ex',icon:'🏆',name:'Model Exam',q:PAPER,exam:1}].forEach(l=>{
   const b=btn('','node',()=>l.exam?start(l):l.mix?start(mixed()):learn(l)),i=el('i',null,l.icon),k={kb:'keyboard',io:'mouse',st:'pendrive'}[l.id];if(k)i.innerHTML=svg(ART[k],'');
