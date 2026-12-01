@@ -1,6 +1,6 @@
 [
   { "lesson": "Lesson 3", "title": "How does a computer work?", "file": "lesson3.mp4" },
-  { "lesson": "Lesson 4", "title": "Input and output devices", "file":"lesson4.mp4" }
-  
+  { "lesson": "Lesson 4", "title": "Input and output devices", "file":"lesson4.mp4" },
+  { "lesson": "Lesson 5", "title": "Operating system", "file":"lesson5.mp4" }
 ]
 
